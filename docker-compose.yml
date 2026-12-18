@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chartarena}
+      POSTGRES_USER: ${POSTGRES_USER:-chartarena}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chartarena}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chartarena} -d ${POSTGRES_DB:-chartarena}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CA_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-chartarena}:${POSTGRES_PASSWORD:-chartarena}@db:5432/${POSTGRES_DB:-chartarena}
+      CA_JWT_SECRET: ${CA_JWT_SECRET:?Set CA_JWT_SECRET in .env}
+      CA_ADMIN_EMAIL: ${CA_ADMIN_EMAIL:-admin@example.com}
+      CA_ADMIN_PASSWORD: ${CA_ADMIN_PASSWORD:?Set CA_ADMIN_PASSWORD in .env}
+      CA_ADMIN_USERNAME: ${CA_ADMIN_USERNAME:-admin}
+      CA_AUTO_SEED_DEMO: ${CA_AUTO_SEED_DEMO:-true}
+      CA_CORS_ORIGINS: ${CA_CORS_ORIGINS:-http://localhost:3000}
+      CA_ENVIRONMENT: production
+    volumes:
+      - datasets:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${PUBLIC_PORT:-3000}:3000"
+
+volumes:
+  pgdata:
+  datasets:

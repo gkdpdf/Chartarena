@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where(.light, .light *));
+
+:root {
+  --bg: #0d0f13;
+  --bg-2: #111419;
+  --panel: #151920;
+  --panel-2: #1b2029;
+  --line: #262c38;
+  --line-2: #323a49;
+  --text: #e7eaf0;
+  --muted: #8c95a8;
+  --faint: #5d6678;
+  --accent: #2f9bff;
+  --accent-2: #63b6ff;
+  --accent-glow: rgba(47, 155, 255, 0.35);
+  --up: #1fbf75;
+  --down: #f0454b;
+  --warn: #f5b341;
+  --violet: #a78bfa;
+}
+
+.light {
+  --bg: #f4f6f9;
+  --bg-2: #eceff4;
+  --panel: #ffffff;
+  --panel-2: #f6f8fb;
+  --line: #dde2ea;
+  --line-2: #c9d0db;
+  --text: #141821;
+  --muted: #5b6475;
+  --faint: #8a93a4;
+  --accent: #0b74e5;
+  --accent-2: #2f8ff0;
+  --accent-glow: rgba(11, 116, 229, 0.25);
+  --up: #0f9d58;
+  --down: #d93036;
+  --warn: #c98a12;
+  --violet: #7c5cf0;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-violet: var(--violet);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-bg {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%);
+}
+
+.glow {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 24px var(--accent-glow);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise { animation: rise 0.45s ease-out both; }
+
+@keyframes pulse-line {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.animate-pulse-line { animation: pulse-line 1.6s ease-in-out infinite; }
+
+::selection { background: var(--accent-glow); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }

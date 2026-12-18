@@ -1,0 +1,41 @@
+# Render Blueprint for the ChartArena API (FastAPI).
+# Frontend: Vercel (see README "Deploy: Vercel + Render + Neon"). Database: Neon Postgres.
+# In the Render dashboard: New → Blueprint → pick this repo, then fill in the values
+# marked `sync: false` when prompted. Never commit those values.
+services:
+  - type: web
+    name: chartarena-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: CA_ENVIRONMENT
+        value: production
+      # Neon connection string (direct, not "-pooler"), e.g.
+      # postgresql://USER:PASSWORD@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+      - key: CA_DATABASE_URL
+        sync: false
+      - key: CA_JWT_SECRET
+        generateValue: true
+      - key: CA_ADMIN_EMAIL
+        sync: false
+      - key: CA_ADMIN_PASSWORD
+        sync: false
+      # Your Vercel URL(s), comma-separated, e.g. https://chartarena.vercel.app
+      - key: CA_CORS_ORIGINS
+        sync: false
+      # Free web services have no persistent disk: keep candle files in Postgres.
+      - key: CA_STORAGE_BACKEND
+        value: db
+      # Seed demo data in the background so the port opens immediately (resumable).
+      - key: CA_BOOTSTRAP_IN_BACKGROUND
+        value: "true"
+      - key: CA_PROXY_HOPS
+        value: "1"

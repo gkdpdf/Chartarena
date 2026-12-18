@@ -1,0 +1,60 @@
+{
+  "version": "1.0.0",
+  "description": "Initial ChartArena scoring model. Price errors are normalised by the 14-period ATR of the visible 5-minute candles, scaled by sqrt(bars ahead) (random-walk growth). Calibrated so that on the demo pool a flat no-change line averages ~41, trend continuation ~44 and a smoothed hourly trace of the real path ~92.",
+  "weights": {
+    "trend": 30,
+    "path": 30,
+    "close": 15,
+    "swing": 15,
+    "volatility": 10
+  },
+  "atr_period": 14,
+  "trend": {
+    "intervals_bars": [
+      12,
+      25,
+      75
+    ],
+    "overall_weight": 0.4,
+    "flat_threshold": 0.4,
+    "flat_partial_credit": 0.25,
+    "min_chunk_fraction": 0.5,
+    "quiet_chunk_weight": 0.25
+  },
+  "path": {
+    "tolerance": 0.6,
+    "proximity_weight": 0.75,
+    "correlation_weight": 0.25
+  },
+  "close": {
+    "tolerance": 0.5
+  },
+  "swing": {
+    "price_tolerance": 0.8,
+    "time_tolerance_fraction": 0.25,
+    "extremes_weight": 0.6,
+    "pivots_weight": 0.4,
+    "pivot_min_atr": 3.0,
+    "pivot_range_fraction": 0.3,
+    "pivot_time_tolerance_fraction": 0.12,
+    "pivot_time_tolerance_min_bars": 6,
+    "pivot_price_tolerance": 1.0,
+    "false_pivot_penalty": 0.34
+  },
+  "volatility": {
+    "range_weight": 0.6,
+    "range_log_tolerance": 0.45,
+    "realized_log_tolerance": 0.6,
+    "resolution_bars": 6
+  },
+  "penalties": {
+    "coverage_power": 1.5,
+    "erratic_resolution_bars": 6,
+    "erratic_tv_ratio_threshold": 2.0,
+    "erratic_strength": 0.35,
+    "erratic_max_penalty": 0.6
+  },
+  "baselines": {
+    "trend_lookback_bars": 75
+  }
+}
